@@ -5,27 +5,32 @@ using Hospital.Domain.ValueObjects;
 
 namespace Hospital.Domain.Entities;
 
-public class Appointment : AggregateRoot<Guid>
+public class Appointment : Entity<Guid>
 {
     public Guid PatientId { get; private set; }
     public Guid DoctorId { get; private set; }
-    public AppointmentDateTime DateTime { get; private set; }
+    public Guid SlotId { get; private set; }
+    public AppointmentDateTime TimeSlot { get; private set; }
     public AppointmentStatus Status { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime? CompletedAt { get; private set; }
     public DateTime? CancelledAt { get; private set; }
     public CancellationReason? CancellationReason { get; private set; }
 
-    private Appointment() { }
+    private Appointment() { } // для EF
 
-    public Appointment(Guid patientId, Guid doctorId, AppointmentDateTime dateTime, DateTime createdAt)
-        : base(Guid.NewGuid())
+    public Appointment(Guid id, Guid patientId, Guid doctorId, Guid slotId,
+                       AppointmentDateTime timeSlot, DateTime createdAt)
+        : base(id)
     {
         if (patientId == Guid.Empty) throw new ArgumentNullValueException(nameof(patientId));
         if (doctorId == Guid.Empty) throw new ArgumentNullValueException(nameof(doctorId));
+        if (slotId == Guid.Empty) throw new ArgumentNullValueException(nameof(slotId));
+
         PatientId = patientId;
         DoctorId = doctorId;
-        DateTime = dateTime;
+        SlotId = slotId;
+        TimeSlot = timeSlot ?? throw new ArgumentNullValueException(nameof(timeSlot));
         CreatedAt = createdAt;
         Status = AppointmentStatus.Booked;
     }
@@ -33,22 +38,27 @@ public class Appointment : AggregateRoot<Guid>
     public void Cancel(CancellationReason? reason, DateTime cancelledAt)
     {
         if (Status != AppointmentStatus.Booked)
-            throw new AppointmentCannotBeCancelledException(Id, Status);
+            throw new AppointmentCannotBeCancelledException(this);
+
+        if (cancelledAt >= TimeSlot.Value)
+            throw new AppointmentCannotBeCancelledException(this,
+                "Cannot cancel after the appointment has started.");
+
         Status = AppointmentStatus.Cancelled;
         CancelledAt = cancelledAt;
         CancellationReason = reason;
-        AddDomainEvent(new AppointmentCancelledEvent(Id, reason?.Value));
     }
 
     public void Complete(DateTime completedAt)
     {
         if (Status != AppointmentStatus.Booked)
-            throw new AppointmentCannotBeCompletedException(Id, Status);
+            throw new AppointmentCannotBeCompletedException(this);
+
+        if (completedAt < TimeSlot.Value)
+            throw new AppointmentCannotBeCompletedException(this,
+                "Cannot complete before the appointment has started.");
+
         Status = AppointmentStatus.Completed;
         CompletedAt = completedAt;
-        AddDomainEvent(new AppointmentCompletedEvent(Id));
     }
 }
-
-public record AppointmentCancelledEvent(Guid AppointmentId, string? Reason) : IDomainEvent;
-public record AppointmentCompletedEvent(Guid AppointmentId) : IDomainEvent;

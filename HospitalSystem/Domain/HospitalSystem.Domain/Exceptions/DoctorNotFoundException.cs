@@ -1,3 +1,9 @@
-﻿namespace Hospital.Domain.Exceptions;
+﻿using Hospital.Domain.Entities;
 
-public class DoctorNotFoundException(Guid id) : DomainException($"Doctor {id} not found.");
+namespace Hospital.Domain.Exceptions;
+
+public class DoctorNotFoundException(Guid id)
+    : DomainException($"Doctor {id} not found.")
+{
+    public Guid DoctorId { get; } = id;
+}
