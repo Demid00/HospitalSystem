@@ -6,10 +6,10 @@ namespace Hospital.Domain.Entities;
 
 public class MedicalRecord : Entity<Guid>
 {
-    private readonly List<PrescribedProcedure> _prescribedProcedures = new();
+    private readonly ICollection<PrescribedProcedure> _prescribedProcedures = new List<PrescribedProcedure>();
 
-    public Guid PatientId { get; private set; }
-    public Guid AppointmentId { get; private set; }
+    public Patient Patient { get; private set; }
+    public Appointment Appointment { get; private set; }
     public Complaints Complaints { get; private set; }
     public Diagnosis Diagnosis { get; private set; }
     public Treatment? Treatment { get; private set; }
@@ -18,63 +18,63 @@ public class MedicalRecord : Entity<Guid>
     public DateTime? UpdatedAt { get; private set; }
 
     public IReadOnlyCollection<PrescribedProcedure> PrescribedProcedures
-        => _prescribedProcedures.AsReadOnly();
+        => _prescribedProcedures.ToList().AsReadOnly();
 
-    private MedicalRecord() { } // для EF
+    protected MedicalRecord() { } // для EF
 
-    public MedicalRecord(Guid id, Guid patientId, Guid appointmentId,
-                         Complaints complaints, Diagnosis diagnosis,
-                         Treatment? treatment, Conclusion? conclusion, DateTime createdAt)
+    protected MedicalRecord(Guid id, Patient patient, Appointment appointment,
+                            Complaints complaints, Diagnosis diagnosis,
+                            Treatment? treatment, Conclusion? conclusion)
         : base(id)
     {
-        if (patientId == Guid.Empty)
-            throw new ArgumentNullValueException(nameof(patientId));
-        if (appointmentId == Guid.Empty)
-            throw new ArgumentNullValueException(nameof(appointmentId));
-
-        PatientId = patientId;
-        AppointmentId = appointmentId;
+        Patient = patient ?? throw new ArgumentNullValueException(nameof(patient));
+        Appointment = appointment ?? throw new ArgumentNullValueException(nameof(appointment));
         Complaints = complaints ?? throw new ArgumentNullValueException(nameof(complaints));
         Diagnosis = diagnosis ?? throw new ArgumentNullValueException(nameof(diagnosis));
         Treatment = treatment;
         Conclusion = conclusion;
-        CreatedAt = createdAt;
+        CreatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateDiagnosis(Diagnosis diagnosis, DateTime now)
+    public MedicalRecord(Patient patient, Appointment appointment,
+                         Complaints complaints, Diagnosis diagnosis,
+                         Treatment? treatment, Conclusion? conclusion)
+        : this(Guid.NewGuid(), patient, appointment, complaints, diagnosis, treatment, conclusion)
+    {
+    }
+
+    internal void UpdateDiagnosis(Diagnosis diagnosis)
     {
         Diagnosis = diagnosis ?? throw new ArgumentNullValueException(nameof(diagnosis));
-        UpdatedAt = now;
+        UpdatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateTreatment(Treatment? treatment, DateTime now)
+    internal void UpdateTreatment(Treatment? treatment)
     {
         Treatment = treatment;
-        UpdatedAt = now;
+        UpdatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateConclusion(Conclusion? conclusion, DateTime now)
+    internal void UpdateConclusion(Conclusion? conclusion)
     {
         Conclusion = conclusion;
-        UpdatedAt = now;
+        UpdatedAt = DateTime.UtcNow;
     }
 
-    public PrescribedProcedure AddPrescribedProcedure(string procedureName,
-                                                     string? notes, DateTime now)
+    internal PrescribedProcedure AddPrescribedProcedure(string procedureName, string? notes)
     {
-        var procedure = new PrescribedProcedure(
-            Guid.NewGuid(), Id, procedureName, notes, now);
+        var procedure = new PrescribedProcedure(Guid.NewGuid(), this, procedureName, notes);
         _prescribedProcedures.Add(procedure);
-        UpdatedAt = now;
+        UpdatedAt = DateTime.UtcNow;
         return procedure;
     }
 
-    public void CompleteProcedure(Guid prescribedProcedureId, DateTime completedAt)
+    internal void CompleteProcedure(PrescribedProcedure procedure)
     {
-        var proc = _prescribedProcedures.FirstOrDefault(p => p.Id == prescribedProcedureId)
-            ?? throw new ProcedureNotFoundException(this, prescribedProcedureId);
+        if (!_prescribedProcedures.Contains(procedure))
+            throw new ProcedureNotFoundException(this, procedure);
 
-        proc.Complete(completedAt);
-        UpdatedAt = completedAt;
+        procedure.Complete(DateTime.UtcNow);
+        UpdatedAt = DateTime.UtcNow;
     }
 }

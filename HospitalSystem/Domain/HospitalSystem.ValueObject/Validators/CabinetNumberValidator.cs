@@ -1,4 +1,5 @@
-﻿using Hospital.Domain.ValueObjects.Base;
+﻿// CabinetNumberValidator.cs
+using Hospital.Domain.ValueObjects.Base;
 using Hospital.Domain.ValueObjects.Exceptions;
 
 namespace Hospital.Domain.ValueObjects.Validators;

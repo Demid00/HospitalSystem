@@ -1,11 +1,12 @@
 ﻿using Hospital.Domain.Base;
 using Hospital.Domain.Exceptions;
+using HospitalSystem.Domain.ValueObjects.Exceptions;
 
 namespace Hospital.Domain.Entities;
 
 public class PrescribedProcedure : Entity<Guid>
 {
-    public Guid MedicalRecordId { get; private set; }
+    public MedicalRecord MedicalRecord { get; private set; }
     public string ProcedureName { get; private set; }
     public string? Notes { get; private set; }
     public DateTime PrescribedAt { get; private set; }
@@ -13,22 +14,20 @@ public class PrescribedProcedure : Entity<Guid>
 
     public bool IsCompleted => CompletedAt.HasValue;
 
-    private PrescribedProcedure() { } // для EF
+    protected PrescribedProcedure() { } // для EF
 
-    internal PrescribedProcedure(Guid id, Guid medicalRecordId, string procedureName,
-                                 string? notes, DateTime prescribedAt)
+    internal PrescribedProcedure(Guid id, MedicalRecord medicalRecord,
+                                 string procedureName, string? notes)
         : base(id)
     {
-        if (medicalRecordId == Guid.Empty)
-            throw new ArgumentNullValueException(nameof(medicalRecordId));
+        MedicalRecord = medicalRecord ?? throw new ArgumentNullValueException(nameof(medicalRecord));
 
         if (string.IsNullOrWhiteSpace(procedureName))
-            throw new ArgumentNullValueException(nameof(procedureName));
+            throw new ArgumentNullOrWhiteSpaceException(nameof(procedureName));
 
-        MedicalRecordId = medicalRecordId;
         ProcedureName = procedureName.Trim();
         Notes = notes?.Trim();
-        PrescribedAt = prescribedAt;
+        PrescribedAt = DateTime.UtcNow;
     }
 
     internal void Complete(DateTime completedAt)

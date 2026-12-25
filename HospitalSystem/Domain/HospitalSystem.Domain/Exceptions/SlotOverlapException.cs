@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Hospital.Domain.Exceptions;
 
-namespace HospitalSystem.Domain.Exceptions
-{
-    internal class SlotOverlapException
-    {
-    }
-}
+public class SlotOverlapException(Guid doctorId, DateTime start)
+    : DomainException($"Doctor {doctorId} already has a slot overlapping {start:O}.");

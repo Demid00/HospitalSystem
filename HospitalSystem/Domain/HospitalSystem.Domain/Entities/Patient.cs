@@ -124,7 +124,7 @@ public class Patient : Entity<Guid>
             throw new ArgumentNullValueException(nameof(record));
 
         if (record.PatientId != Id)
-            throw new MedicalRecordAccessDeniedException(record, this);
+            throw new MedicalRecordAccessDeniedByDoctorException(record, this);
     }
 
     // ============================================================

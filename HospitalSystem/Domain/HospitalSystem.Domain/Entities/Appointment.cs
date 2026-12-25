@@ -7,9 +7,9 @@ namespace Hospital.Domain.Entities;
 
 public class Appointment : Entity<Guid>
 {
-    public Guid PatientId { get; private set; }
-    public Guid DoctorId { get; private set; }
-    public Guid SlotId { get; private set; }
+    public Patient Patient { get; private set; }
+    public Doctor Doctor { get; private set; }
+    public ScheduleSlot Slot { get; private set; }
     public AppointmentDateTime TimeSlot { get; private set; }
     public AppointmentStatus Status { get; private set; }
     public DateTime CreatedAt { get; private set; }
@@ -17,46 +17,40 @@ public class Appointment : Entity<Guid>
     public DateTime? CancelledAt { get; private set; }
     public CancellationReason? CancellationReason { get; private set; }
 
-    private Appointment() { } // для EF
+    protected Appointment() { } // для EF
 
-    public Appointment(Guid id, Guid patientId, Guid doctorId, Guid slotId,
-                       AppointmentDateTime timeSlot, DateTime createdAt)
+    internal Appointment(Guid id, Patient patient, Doctor doctor,
+                         ScheduleSlot slot, DateTime createdAt)
         : base(id)
     {
-        if (patientId == Guid.Empty) throw new ArgumentNullValueException(nameof(patientId));
-        if (doctorId == Guid.Empty) throw new ArgumentNullValueException(nameof(doctorId));
-        if (slotId == Guid.Empty) throw new ArgumentNullValueException(nameof(slotId));
-
-        PatientId = patientId;
-        DoctorId = doctorId;
-        SlotId = slotId;
-        TimeSlot = timeSlot ?? throw new ArgumentNullValueException(nameof(timeSlot));
+        Patient = patient ?? throw new ArgumentNullValueException(nameof(patient));
+        Doctor = doctor ?? throw new ArgumentNullValueException(nameof(doctor));
+        Slot = slot ?? throw new ArgumentNullValueException(nameof(slot));
+        TimeSlot = slot.Slot;
         CreatedAt = createdAt;
         Status = AppointmentStatus.Booked;
     }
 
-    public void Cancel(CancellationReason? reason, DateTime cancelledAt)
+    internal void Cancel(CancellationReason? reason, DateTime cancelledAt)
     {
         if (Status != AppointmentStatus.Booked)
             throw new AppointmentCannotBeCancelledException(this);
 
         if (cancelledAt >= TimeSlot.Value)
-            throw new AppointmentCannotBeCancelledException(this,
-                "Cannot cancel after the appointment has started.");
+            throw new AppointmentCannotBeCancelledException(this);
 
         Status = AppointmentStatus.Cancelled;
         CancelledAt = cancelledAt;
         CancellationReason = reason;
     }
 
-    public void Complete(DateTime completedAt)
+    internal void Complete(DateTime completedAt)
     {
         if (Status != AppointmentStatus.Booked)
             throw new AppointmentCannotBeCompletedException(this);
 
         if (completedAt < TimeSlot.Value)
-            throw new AppointmentCannotBeCompletedException(this,
-                "Cannot complete before the appointment has started.");
+            throw new AppointmentCannotBeCompletedException(this);
 
         Status = AppointmentStatus.Completed;
         CompletedAt = completedAt;

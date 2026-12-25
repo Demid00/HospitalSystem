@@ -1,12 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Hospital.Domain.Entities;
 
-namespace HospitalSystem.Domain.Exceptions
+namespace Hospital.Domain.Exceptions;
+
+public class MedicalRecordAccessDeniedByDoctorException(MedicalRecord record, Doctor doctor)
+    : DomainException($"Doctor \"{doctor.Name}\" (id = {doctor.Id}) cannot access medical record {record.Id} of patient {record.PatientId}.")
 {
-    internal class MedicalRecordAccessDeniedException
-    {
-    }
+    public MedicalRecord MedicalRecord { get; } = record;
+    public Doctor Doctor { get; } = doctor;
 }

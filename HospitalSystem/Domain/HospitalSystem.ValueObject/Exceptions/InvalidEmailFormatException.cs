@@ -1,4 +1,5 @@
-﻿namespace Hospital.Domain.ValueObjects.Exceptions;
+﻿// InvalidEmailFormatException.cs
+namespace Hospital.Domain.ValueObjects.Exceptions;
 
 public class InvalidEmailFormatException(string email)
-    : ValueObjectException($"Email '{email}' has invalid format.");
+    : FormatException($"Email '{email}' имеет неверный формат.");

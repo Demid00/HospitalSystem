@@ -1,4 +1,5 @@
-﻿namespace Hospital.Domain.ValueObjects.Exceptions;
+﻿// InvalidAppointmentDateTimeException.cs
+namespace Hospital.Domain.ValueObjects.Exceptions;
 
 public class InvalidAppointmentDateTimeException(string message)
-    : ValueObjectException(message);
+    : FormatException(message);

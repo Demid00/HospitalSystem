@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Hospital.Domain.Entities;
 
-namespace HospitalSystem.Domain.Exceptions
+namespace Hospital.Domain.Exceptions;
+
+public class SlotNotBookedException(ScheduleSlot slot)
+    : DomainException($"Slot {slot.Id} at {slot.Slot.Value:O} is not booked.")
 {
-    internal class SlotNotBookedException
-    {
-    }
+    public ScheduleSlot Slot { get; } = slot;
 }

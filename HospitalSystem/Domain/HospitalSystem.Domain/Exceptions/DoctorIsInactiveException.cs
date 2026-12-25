@@ -1,4 +1,9 @@
-﻿namespace Hospital.Domain.Exceptions;
+﻿using Hospital.Domain.Entities;
 
-public class DoctorIsInactiveException(Guid doctorId)
-    : DomainException($"Doctor {doctorId} is inactive.");
+namespace Hospital.Domain.Exceptions;
+
+public class DoctorIsInactiveException(Doctor doctor)
+    : DomainException($"Doctor \"{doctor.Name}\" (id = {doctor.Id}) is inactive.")
+{
+    public Doctor Doctor { get; } = doctor;
+}

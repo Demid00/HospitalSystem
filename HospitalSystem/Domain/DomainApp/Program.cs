@@ -70,12 +70,6 @@ internal class Program
         foreach (var proc in medicalRecord.PrescribedProcedures)
             Console.WriteLine($"  - {proc.ProcedureName}, Completed: {proc.IsCompleted}");
 
-        // 6. Отзыв
-        var rating = new Rating(5);
-        var review = new Review(doctor.Id, patient.Id, rating, "Excellent doctor!", now);
-        review.Approve();
-        Console.WriteLine($"Review created and approved. Events: {review.DomainEvents.Count}");
-
         // 7. Проверка доменных исключений
         try
         {

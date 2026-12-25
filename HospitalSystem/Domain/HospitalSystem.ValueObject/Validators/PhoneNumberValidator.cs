@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿// PhoneNumberValidator.cs
+using System.Text.RegularExpressions;
 using Hospital.Domain.ValueObjects.Base;
 using Hospital.Domain.ValueObjects.Exceptions;
 
@@ -13,9 +14,9 @@ public class PhoneNumberValidator : IValidator<string>
     public void Validate(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new EmptyValueException(nameof(PhoneNumber));
-        var clean = Regex.Replace(value, @"[\s\-\(\)]", "");
-        if (clean.Length < 10 || clean.Length > 12 || !PhoneRegex.IsMatch(value))
+            throw new ArgumentNullOrWhiteSpaceException(nameof(value));
+
+        if (!PhoneRegex.IsMatch(value))
             throw new InvalidPhoneNumberFormatException(value);
     }
 }
